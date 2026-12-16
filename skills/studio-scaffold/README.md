@@ -1,25 +1,22 @@
 # studio-scaffold
 
-Create a clean, versioned design project folder tree in one command and safely bump version folders (`V1`, `V2`, `V3`) without overwriting earlier work.
+Sets up a versioned design project folder (`brand`, `print`, `web` or `motion`) in one command, complete with brief, references, links, `V1` working folder and export folders. Later on, `--bump` creates `V2`, `V3` and so on without touching earlier versions, and `--copy-from V1` brings your working files forward into the new version folder.
 
-- Zero dependencies (Python 3.8+ standard library only)
-- Built-in templates: `brand`, `print`, `web`, `motion`
-- Safe `--bump` command to create the next `V2`/`V3` folder automatically
-- Strictly non-destructive (supports `--dry-run` and refuses non-empty folders unless `--merge` is passed)
+Runs on Python 3.8+ standard library, transliterates accented project names cleanly (`Café Crème` becomes `cafe-creme`), supports `--dry-run`, and refuses to write into a non-empty folder unless you pass `--merge`.
 
 ## Usage
 
 ```bash
-# Scaffold a print project with date prefix
+# Set up a print job folder with today's date prefix
 python3 skills/studio-scaffold/scripts/studio_scaffold.py "Festival Poster" --dir ~/Desktop --template print --date-prefix
 
-# Bump to V2 safely later
-python3 skills/studio-scaffold/scripts/studio_scaffold.py --bump ~/Desktop/2026-12-15-festival-poster
+# Create V2 and copy working files from V1
+python3 skills/studio-scaffold/scripts/studio_scaffold.py --bump ~/Desktop/2026-12-15-festival-poster --copy-from V1
 
-# Run built-in self-test
+# Self-test
 python3 skills/studio-scaffold/scripts/studio_scaffold.py --selftest
 ```
 
 ## Licence
 
-MIT-licensed (see repository `LICENSE`). Runs completely locally with no network calls.
+MIT (see `LICENSE`). Runs locally with no network calls.

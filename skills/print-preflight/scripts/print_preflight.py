@@ -428,7 +428,7 @@ def render_html_report(rep: Dict[str, Any]) -> str:
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Print Preflight — {html.escape(Path(rep['file']).name)}</title>
+<title>Print Preflight: {html.escape(Path(rep['file']).name)}</title>
 <style>
   :root {{ --bg:#0b0d0c; --surface:#121614; --border:#222a25; --text:#edf2ee; --muted:#8a998f; --accent:#3ddc84; }}
   body {{ margin:0; padding:32px; background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }}

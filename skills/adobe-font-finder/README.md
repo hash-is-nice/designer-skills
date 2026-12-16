@@ -1,20 +1,15 @@
 # adobe-font-finder
 
-Find the synced Adobe Fonts on your machine that actually work in non-Adobe apps right now (`installState=OS`), map Adobe's hidden dot-prefixed numeric IDs (like `.14032.otf`) back to real family and weight names, and copy clean `.otf`/`.ttf` files to a working folder.
+Adobe Creative Cloud hides synced fonts inside CoreSync with dot-prefixed numeric filenames like `.14032.otf`. This script finds the fonts installed for non-Adobe apps (`installState=OS` in `.r/`), matches those numeric IDs back to real family and weight names via `entitlements.xml` (with a pure-Python OpenType `name` table fallback), and copies named `.otf` or `.ttf` files into a folder you pick.
 
-- Zero dependencies (Python 3.8+ standard library only)
-- Strictly read-only on Adobe's CoreSync folders
-- Primary name lookup from `entitlements.xml`, with pure-Python OpenType `name` table fallback and magic-byte format detection
-- Writes a stable `export-manifest.json` alongside exported fonts for downstream skills (such as `font-specimen`)
+It runs on Python 3.8+ with no extra packages, never writes inside Adobe's folders, and drops an `export-manifest.json` beside exported fonts so `font-specimen` can read them straight away.
 
-## Why designers need this
+## Why you would want the raw file
 
-Adobe hides synced fonts inside Creative Cloud with numeric filenames. You still legitimately need the raw file path on your own machine for:
-
-- Non-Adobe desktop apps (Blender 3D type, Figma local font helpers, DaVinci Resolve, Cavalry, TouchDesigner, Keynote)
-- Creative coding and automation scripts (`opentype.js`, Python Pillow, `fonttools`, local dev builds)
-- Font inspection and debugging (variable axes, glyph coverage, OpenType features in FontGoggles or Wakamai Fondue)
-- Offline and preflight sanity checks (confirming which weights are actually synced locally)
+* Non-Adobe apps that ask for a real font file path or ignore Creative Cloud fonts (Blender 3D type, Figma local font helpers, DaVinci Resolve, Cavalry, TouchDesigner, Keynote).
+* Scripts and local prototypes (`opentype.js`, Python Pillow, `fonttools`).
+* Checking variable axes, kerning or OpenType features in FontGoggles or Wakamai Fondue.
+* Seeing which weights are genuinely synced on disk before working offline.
 
 ## Usage
 
@@ -22,28 +17,28 @@ Adobe hides synced fonts inside Creative Cloud with numeric filenames. You still
 # List all synced OS-installed Adobe Fonts
 python3 skills/adobe-font-finder/scripts/find_adobe_fonts.py --list
 
-# Search by family, weight, PostScript name or numeric ID
-python3 skills/adobe-font-finder/scripts/find_adobe_fonts.py --search "aktiv"
+# Search by family, weight, PostScript name or ID (multi-word AND search)
+python3 skills/adobe-font-finder/scripts/find_adobe_fonts.py --search "aktiv regular"
 
-# Machine-readable JSON output (preferred for AI agents and scripts)
+# JSON output for scripts and AI agents
 python3 skills/adobe-font-finder/scripts/find_adobe_fonts.py --json
 
-# Copy matching fonts to a folder with clean names + export-manifest.json
+# Copy matching fonts to a folder with readable names + export-manifest.json
 python3 skills/adobe-font-finder/scripts/find_adobe_fonts.py --export "aktiv grotesk regular" --out /tmp/font-test/
 
-# Replace existing exported files cleanly
+# Replace existing exported files
 python3 skills/adobe-font-finder/scripts/find_adobe_fonts.py --export "aktiv grotesk regular" --out /tmp/font-test/ --overwrite
 
-# Override the livetype root directory manually (repeatable)
+# Point at a custom livetype folder (repeatable)
 python3 skills/adobe-font-finder/scripts/find_adobe_fonts.py --roots "/path/to/livetype" --list
 
-# Verify the parser without an Adobe installation using the bundled OFL fixtures
+# Run the built-in self-test against the bundled OFL fixtures (no Adobe install needed)
 python3 skills/adobe-font-finder/scripts/find_adobe_fonts.py --selftest
 ```
 
-### Export filenames and format detection
+### How filenames and formats work
 
-Adobe names synced files `.14032.otf` even when the underlying binary contains TrueType outlines (`\x00\x01\x00\x00`). This script never trusts filenames: it inspects magic bytes (`OTTO` for `.otf`, `\x00\x01\x00\x00` or `true` for `.ttf`, `ttcf` for `.ttc`) and names exported files `<Family>-<variationName>.<ext>` (falling back to PostScript name, then numeric ID). Collisions within an export batch get `-2`, `-3` suffixes. Re-running without `--overwrite` refuses to clobber existing files.
+Adobe labels every file in `.r/` `.otf` even when the binary inside holds TrueType outlines (`\x00\x01\x00\x00`). Rather than trusting Adobe's filename, the script reads the file's magic bytes (`OTTO` for `.otf`, `\x00\x01\x00\x00` or `true` for `.ttf`, `ttcf` for `.ttc`) and names exported files `<Family>-<variationName>.<ext>` (falling back to PostScript name, then ID). Duplicates in the same batch get `-2`, `-3` suffixes, and re-running without `--overwrite` stops before touching existing files. It also refuses any `--out` path inside a detected CoreSync folder.
 
 ### JSON output schema
 
@@ -66,15 +61,15 @@ Adobe names synced files `.14032.otf` even when the underlying binary contains T
 }
 ```
 
-## Platform support and roadmap
+## Platform notes
 
-- **macOS:** Verified against current Creative Cloud (`~/Library/Application Support/Adobe/CoreSync/plugins/livetype/` and system `/Library/...` fallback).
-- **Windows (best effort):** Candidate paths (`%APPDATA%`, `%LOCALAPPDATA%`, `C:\ProgramData\...`, legacy `Common Files`) are implemented as best effort and have not yet been verified on a Windows machine. Use `--roots` if your install differs.
-- **Future flag (out of scope for V1):** `--include-cc` to inspect Adobe's `.w/` cache of CC-only fonts.
+* **macOS:** Tested on current Creative Cloud (`~/Library/Application Support/Adobe/CoreSync/plugins/livetype/`, with `/Library/...` as fallback).
+* **Windows (best effort):** Candidate paths (`%APPDATA%`, `%LOCALAPPDATA%`, `C:\ProgramData\...`, legacy `Common Files`) are wired in but untested on Windows. Use `--roots` if yours lives somewhere else.
+* **Out of scope in V1:** Scanning `.w/` (CC-only cached fonts) via `--include-cc` is left for a later version.
 
 ## Git safety warning
 
-A committed font binary lives in git history forever, even after `git rm`. Never commit exported Adobe font files into any repository. Keep `.gitignore` blocking `*.otf`, `*.ttf`, `*.ttc`, `*.woff` and `*.woff2`.
+A committed font binary stays in git history forever, even after `git rm`. Never commit exported Adobe font files into a repo. Keep `.gitignore` blocking `*.otf`, `*.ttf`, `*.ttc`, `*.woff` and `*.woff2`.
 
 ## Adobe Fonts: licensing and disclaimer
 

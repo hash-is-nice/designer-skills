@@ -545,8 +545,8 @@ def render_html(fonts: Sequence[Dict[str, Any]], out_path: Path, title: str, emb
       </div>
       <div class="ramp" style="font-family: '{css_family}', sans-serif;">
         <div class="ramp-row"><span class="px">48px</span><span class="sample" style="font-size:48px">Manchester Studio Typography &amp; Co.</span></div>
-        <div class="ramp-row"><span class="px">28px</span><span class="sample" style="font-size:28px">Pack my box with five dozen liquor jugs — £19.50 / 24h</span></div>
-        <div class="ramp-row"><span class="px">16px</span><span class="sample" style="font-size:16px">Good typography stays out of the way until you need it to carry the whole room. Clear hierarchy, honest rhythm, clean kerning pairs: AV Ta We Yo fi fl.</span></div>
+        <div class="ramp-row"><span class="px">28px</span><span class="sample" style="font-size:28px">Pack my box with five dozen liquor jugs, £19.50 / 24h</span></div>
+        <div class="ramp-row"><span class="px">16px</span><span class="sample" style="font-size:16px">Everyday body copy to check weight, legibility, line spacing and common kerning pairs at reading size: AV Ta We Yo fi fl.</span></div>
         <div class="ramp-row"><span class="px">12px</span><span class="sample" style="font-size:12px">UPPERCASE CAPTION · 0123456789 · £$€% · SMALL PRINT LEGIBILITY CHECK AT TWELVE PIXELS</span></div>
       </div>
       <details class="glyph-grid-wrap">

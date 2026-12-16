@@ -1,27 +1,25 @@
 # print-preflight
 
-Check a PDF before sending it to print: bleed (`TrimBox`/`BleedBox`), CMYK vs RGB colour spaces, spot inks, image DPI, font embedding and overprint flags.
+Run a print check on a PDF before emailing it to the printers. It inspects `TrimBox` and `BleedBox` (3 mm minimum by default), checks for stray RGB colour spaces or drawing operators in a CMYK job, lists spot/separation inks, estimates placed image DPI (300 DPI minimum by default), checks whether fonts are embedded and flags active overprint settings.
 
-- Zero dependencies (Python 3.8+ standard library only; works without `qpdf` or Ghostscript)
-- Strictly read-only on input PDFs, zero network calls
-- Outputs human checklist, structured `--json`, or a standalone local HTML report card (`--html`)
+No `qpdf` or Ghostscript needed: it parses the PDF directly in Python 3.8+ standard library, leaves the source file untouched, and exits `4` when the report comes back `FAIL` (useful for scripts or CI).
 
 ## Usage
 
 ```bash
-# Standard print preflight (300 DPI, 3 mm bleed, CMYK)
+# Standard print check (300 DPI, 3 mm bleed, CMYK)
 python3 skills/print-preflight/scripts/print_preflight.py artwork.pdf
 
-# Large-format banner thresholds + HTML report card
+# Large-format banner thresholds + local HTML report card
 python3 skills/print-preflight/scripts/print_preflight.py banner.pdf --min-dpi 150 --min-bleed 5 --html preflight.html
 
-# Machine-readable JSON output
+# JSON output
 python3 skills/print-preflight/scripts/print_preflight.py artwork.pdf --json
 
-# Run built-in self-test
+# Self-test
 python3 skills/print-preflight/scripts/print_preflight.py --selftest
 ```
 
 ## Licence
 
-MIT-licensed (see repository `LICENSE`). Runs locally only; never uploads PDFs.
+MIT (see `LICENSE`). Runs locally and never uploads PDFs.

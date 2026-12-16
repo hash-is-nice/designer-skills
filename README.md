@@ -1,31 +1,33 @@
 # designer-skills
 
-A public collection of open-source AI agent skills (`SKILL.md` format) built for graphic designers, solving real studio headaches with zero-bloat local scripts.
+AI agent skills (`SKILL.md` format) for graphic designers. Every skill runs locally in Python with no `pip` installs, no accounts and no files leaving your machine.
 
-## Available skills
+I built these for the repetitive studio jobs that normally eat half an hour, like digging Adobe Fonts out of Creative Cloud for Blender, checking a PDF for stray RGB before it goes to print, or cropping one piece of artwork into eleven social sizes.
 
-| Skill | What it does | Dependencies | Status |
+## Skills
+
+| Skill | What it does | Needs | Status |
 |---|---|---|---|
-| [`adobe-font-finder`](skills/adobe-font-finder/) | Finds synced Adobe Creative Cloud fonts (`installState=OS`, the fonts that actually work in non-Adobe apps right now), maps hidden numeric IDs to real family/weight names, and copies clean `.otf`/`.ttf` files with an `export-manifest.json`. | Python 3.8+ stdlib | Ready (macOS verified; Windows best effort) |
-| [`font-specimen`](skills/font-specimen/) | Consumes `adobe-font-finder`'s `export-manifest.json` or any local font folder, inspects OpenType metadata (`fvar`, `GSUB`/`GPOS`, `cmap`), and builds an interactive local HTML specimen sheet (relative links by default, or `--embed` for a single portable file). | Python 3.8+ stdlib | Ready |
-| [`brand-tokens`](skills/brand-tokens/) | Turns hex lists, flat or nested JSON palettes or an image into WCAG 2.1 contrast pairs, CSS custom properties, Tailwind colour tokens, a binary Adobe Swatch Exchange (`.ase`) file and a local HTML preview. | Python 3.8+ stdlib (+ macOS `sips` for non-PNG / 16-bit images) | Ready |
-| [`svg-prep`](skills/svg-prep/) | Cleans messy Illustrator and Figma SVGs (editor cruft, `viewBox`, `currentColor` incl. `<style>` rules, reference-safe `--strip-ids`, responsive mode) and audits SVGs for Blender 3D extrusion readiness (exits 4 on `FAIL`). | Python 3.8+ stdlib | Ready |
-| [`print-preflight`](skills/print-preflight/) | Preflights PDFs before print: checks `TrimBox`/`BleedBox` (3 mm default), CMYK vs RGB, spot inks, image effective DPI (300 DPI default), font embedding and overprint flags (exits 4 on `FAIL`). | Python 3.8+ stdlib | Ready |
-| [`asset-pack`](skills/asset-pack/) | Batch resizes and centre-crops master artwork into favicon packs (including multi-size `favicon.ico`), social sizes (OG, Instagram, TikTok/Reels), web widths or custom dimensions. | Python 3.8+ stdlib + macOS `sips` | Ready (macOS) |
-| [`image-optim`](skills/image-optim/) | Batch converts heavy PNG/JPEG/TIFF/PSD exports to WebP, JPEG or AVIF, strips EXIF/XMP while preserving ICC profiles by default, and auto-tunes quality to hit a target KiB cap (`--max-kb`). | Python 3.8+ stdlib + `cwebp` / macOS `sips` | Ready (macOS-first) |
-| [`studio-scaffold`](skills/studio-scaffold/) | Creates clean, versioned design project folder trees (`brand`, `print`, `web`, `motion`) with accent-safe slugs and safely bumps version folders (`V1` -> `V2` -> `V3`, optional `--copy-from`). | Python 3.8+ stdlib | Ready |
+| [`adobe-font-finder`](skills/adobe-font-finder/) | Finds synced Adobe Creative Cloud fonts on disk (`installState=OS`, the ones non-Adobe apps can use), maps hidden numeric IDs to real names and copies `.otf`/`.ttf` files with an `export-manifest.json`. | Python 3.8+ stdlib | Ready (macOS tested; Windows best effort) |
+| [`font-specimen`](skills/font-specimen/) | Reads local fonts or `adobe-font-finder`'s manifest, pulls OpenType metadata (`fvar`, `GSUB`/`GPOS`, `cmap`) and builds a local HTML type specimen page (linked by default, or `--embed` for a single file). | Python 3.8+ stdlib | Ready |
+| [`brand-tokens`](skills/brand-tokens/) | Takes hex codes, JSON palettes or an image and outputs WCAG 2.1 contrast pairs, CSS variables, Tailwind tokens, an Adobe Swatch Exchange (`.ase`) file and a local HTML preview. | Python 3.8+ stdlib (`sips` on macOS for non-PNG / 16-bit images) | Ready |
+| [`svg-prep`](skills/svg-prep/) | Strips Illustrator, Figma and Inkscape clutter from SVGs, fixes missing `viewBox`, swaps fills/strokes and `<style>` rules to `currentColor`, and audits files before Blender 3D extrusion (exits `4` on `FAIL`). | Python 3.8+ stdlib | Ready |
+| [`print-preflight`](skills/print-preflight/) | Checks PDFs before print for bleed (3 mm default), CMYK vs RGB, spot inks, image DPI (300 DPI default), embedded fonts and overprint settings (exits `4` on `FAIL`). | Python 3.8+ stdlib | Ready |
+| [`asset-pack`](skills/asset-pack/) | Crops and resizes one master image into favicon packs (with multi-size `favicon.ico`), social cards (OG, X, Instagram, TikTok/Reels), web widths or custom dimensions without stretching aspect ratios. | Python 3.8+ stdlib + macOS `sips` | Ready (macOS) |
+| [`image-optim`](skills/image-optim/) | Converts PNG, JPEG, TIFF and PSD exports to WebP, JPEG or AVIF, strips EXIF/XMP while keeping ICC colour profiles by default, and dials quality down to fit under `--max-kb`. | Python 3.8+ stdlib + `cwebp` / macOS `sips` | Ready (macOS-first) |
+| [`studio-scaffold`](skills/studio-scaffold/) | Sets up versioned project folders (`brand`, `print`, `web`, `motion`) with a `V1` working folder and bumps safely to `V2`, `V3` and beyond (with optional `--copy-from`). | Python 3.8+ stdlib | Ready |
 
-## Installing skills
+## Install
 
-### Community install
+### Using the skills CLI
 
 ```bash
 npx skills add hash-is-nice/designer-skills
 ```
 
-### Manual local install (macOS, dual install for cross-agent support)
+### Manual install on macOS (Claude Code, Antigravity and others)
 
-Claude Code scans `~/.claude/skills/` rather than `~/.agents/skills/`. To install all skills across Claude Code, Antigravity and other agents reading `~/.agents/skills/`:
+Claude Code looks in `~/.claude/skills/` rather than `~/.agents/skills/`. Copy the skills into `~/.agents/skills/` and symlink them into `~/.claude/skills/` so both pick them up:
 
 ```bash
 mkdir -p ~/.agents/skills ~/.claude/skills
@@ -38,12 +40,12 @@ done
 
 ## Platform notes
 
-- **macOS:** Verified on macOS with Creative Cloud current on Python 3.9 and 3.15 (written to Python 3.8+ standard-library syntax, zero `pip` installs; 3.8 syntax-checked and tested on Python 3.12/3.13 and macOS in CI).
-- **Windows (best effort):** Candidate Adobe paths in `adobe-font-finder` are wired in on a best-effort basis and remain unverified on Windows until tested on a Windows machine. Pass `--roots <path>` to point at any custom `livetype` directory. `asset-pack` and `image-optim`'s `sips` paths (JPEG/PSD/TIFF/`--max-width`) are macOS-first.
+* **macOS:** Tested on macOS with Creative Cloud current on Python 3.9 and 3.15. Written to Python 3.8+ standard library syntax with no `pip` installs, 3.8 syntax-checked and tested on Python 3.12, 3.13 and macOS in CI.
+* **Windows (best effort):** `adobe-font-finder` includes candidate Windows Creative Cloud paths, though I have not tested them on a Windows machine yet. Pass `--roots <path>` if your install lives somewhere else. `asset-pack` and `image-optim`'s `sips` steps (JPEG, PSD, TIFF and `--max-width`) are macOS-first.
 
-## Git safety warning
+## Git safety note
 
-A committed font binary stays in git history forever, even after `git rm`. This repository's `.gitignore` blocks font binaries globally and only allows the tiny synthetic SIL OFL 1.1 test fixtures under `skills/*/tests/fixtures/`.
+A committed font file stays in git history forever, even after `git rm`. The `.gitignore` here blocks font binaries across the repo and only lets through the two tiny synthetic SIL OFL 1.1 test fixtures under `skills/adobe-font-finder/tests/fixtures/`.
 
 ## Licence & legal
 

@@ -1,27 +1,27 @@
 # font-specimen
 
-Inspect local font files (`.otf`, `.ttf`, `.ttc`) or an `export-manifest.json` from `adobe-font-finder` and generate a standalone interactive HTML type specimen sheet.
+Point this at a folder of `.otf`/`.ttf`/`.ttc` files or an `export-manifest.json` from `adobe-font-finder` and it builds a local HTML type specimen page you can open straight in your browser.
 
-- Zero dependencies (Python 3.8+ standard library only)
-- Chains directly with `adobe-font-finder`'s `export-manifest.json`
-- Parses OpenType `name`, `head`, `maxp`, `OS/2`, `fvar` (variable axes), `GSUB`/`GPOS` (OpenType features) and `cmap` (script coverage) tables
-- Outputs a local dark/light HTML specimen with live type tester, size/tracking sliders, variable axis sliders and clickable OpenType feature toggles (links font files by relative path by default, or pass `--embed` for a single base64-embedded HTML file)
+It reads OpenType tables (`name`, `head`, `maxp`, `OS/2`, `fvar`, `GSUB`, `GPOS` and `cmap`) in pure Python with no third-party installs, giving you weight class, glyph counts, script coverage, interactive variable axis sliders and clickable OpenType feature toggles (`liga`, `smcp`, `tnum`, `ss01` and so on). By default the HTML links to your local font files by relative path, so keep it beside the font folder. Pass `--embed` if you want fonts base64-encoded into one portable HTML file.
 
 ## Usage
 
 ```bash
-# Chain straight from adobe-font-finder
+# Chain straight off adobe-font-finder
 python3 skills/font-specimen/scripts/font_specimen.py \
   --manifest /tmp/font-test/export-manifest.json \
   --out /tmp/font-test/specimen.html
 
-# Inspect any folder of local fonts as JSON
+# Embed fonts into one portable HTML file
+python3 skills/font-specimen/scripts/font_specimen.py /path/to/fonts --out specimen.html --embed
+
+# Inspect metadata as JSON without writing HTML
 python3 skills/font-specimen/scripts/font_specimen.py /path/to/fonts --inspect --json
 
-# Run built-in self-test
+# Self-test
 python3 skills/font-specimen/scripts/font_specimen.py --selftest
 ```
 
 ## Licence
 
-Code is MIT-licensed (see repository `LICENSE`). Local font files remain governed by their own licences and are never copied or uploaded by this skill.
+MIT for the code (see `LICENSE`). Any font files you inspect stay governed by their own licences and never leave your machine.
