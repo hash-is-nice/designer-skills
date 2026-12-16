@@ -38,7 +38,7 @@ done
 
 ## Platform notes
 
-- **macOS:** Verified on macOS with Creative Cloud current on Python 3.9 and 3.15 (written to Python 3.8+ standard-library syntax, zero `pip` installs; tested on Python 3.8 in CI).
+- **macOS:** Verified on macOS with Creative Cloud current on Python 3.9 and 3.15 (written to Python 3.8+ standard-library syntax, zero `pip` installs; 3.8 syntax-checked and tested on Python 3.12/3.13 and macOS in CI).
 - **Windows (best effort):** Candidate Adobe paths in `adobe-font-finder` are wired in on a best-effort basis and remain unverified on Windows until tested on a Windows machine. Pass `--roots <path>` to point at any custom `livetype` directory. `asset-pack` and `image-optim`'s `sips` paths (JPEG/PSD/TIFF/`--max-width`) are macOS-first.
 
 ## Git safety warning

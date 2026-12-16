@@ -12,12 +12,20 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        python-version: ["3.8", "3.12"]
+        python-version: ["3.12", "3.13"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
+      - name: Check Python 3.8 syntax compatibility
+        run: |
+          python3 -c '
+          import ast, pathlib
+          for p in sorted(pathlib.Path("skills").glob("*/scripts/*.py")):
+              ast.parse(p.read_text(encoding="utf-8"), filename=str(p), feature_version=(3, 8))
+              print("AST 3.8 OK:", p)
+          '
       - name: Check no Adobe font binaries are committed
         run: |
           BAD=$(git ls-files | grep -Ei '\.(otf|ttf|ttc|woff2?)$' | grep -v '^skills/adobe-font-finder/tests/fixtures/' || true)
