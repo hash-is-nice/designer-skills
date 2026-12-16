@@ -1,0 +1,15 @@
+# Font binaries (never commit licensed fonts — a committed font lives in git history forever)
+*.otf
+*.ttf
+*.ttc
+*.woff
+*.woff2
+
+# Allow only the minimal SIL OFL 1.1 test fixtures
+!skills/*/tests/fixtures/*
+!skills/*/tests/fixtures/**
+
+# Python & macOS artefacts
+__pycache__/
+*.pyc
+.DS_Store

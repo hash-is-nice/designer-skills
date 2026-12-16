@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<typekitSyncState>
+  <state>fixture-selftest-state</state>
+  <fonts type="array">
+    <font>
+      <id>99001</id>
+      <properties>
+        <fullName>Fixture Sans Regular (CC shadow)</fullName>
+        <familyName>Fixture Sans</familyName>
+        <variationName>Regular</variationName>
+        <familyURL>https://fonts.adobe.com/fonts/fixture-sans-cc</familyURL>
+        <installState>CC</installState>
+        <syncFontId>TkD-99001-cc</syncFontId>
+        <fvd>n4</fvd>
+        <isVariable>false</isVariable>
+      </properties>
+    </font>
+    <font>
+      <id>99001</id>
+      <properties>
+        <fullName>Fixture Sans Regular</fullName>
+        <familyName>Fixture Sans</familyName>
+        <variationName>Regular</variationName>
+        <familyURL>https://fonts.adobe.com/fonts/fixture-sans</familyURL>
+        <installState>OS</installState>
+        <syncFontId>TkD-99001-os</syncFontId>
+        <fvd>n4</fvd>
+        <isVariable>false</isVariable>
+      </properties>
+    </font>
+  </fonts>
+</typekitSyncState>

@@ -1,0 +1,67 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  selftest-linux:
+    name: Linux selftests (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.8", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Check no Adobe font binaries are committed
+        run: |
+          BAD=$(git ls-files | grep -Ei '\.(otf|ttf|ttc|woff2?)$' | grep -v '^skills/adobe-font-finder/tests/fixtures/' || true)
+          if [ -n "$BAD" ]; then
+            echo "Found forbidden tracked font binaries:"
+            echo "$BAD"
+            exit 1
+          fi
+      - name: Run cross-platform skill selftests
+        run: |
+          for script in \
+            skills/adobe-font-finder/scripts/find_adobe_fonts.py \
+            skills/font-specimen/scripts/font_specimen.py \
+            skills/brand-tokens/scripts/brand_tokens.py \
+            skills/svg-prep/scripts/svg_prep.py \
+            skills/print-preflight/scripts/print_preflight.py \
+            skills/studio-scaffold/scripts/studio_scaffold.py; do
+            echo "Testing $script"
+            python3 "$script" --selftest
+          done
+
+  selftest-macos:
+    name: macOS full selftests (all 8 skills)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install webp (cwebp)
+        run: brew install webp
+      - name: Validate SKILL.md YAML frontmatter
+        run: |
+          ruby -ryaml -e '
+            Dir.glob("skills/*/SKILL.md").sort.each do |path|
+              folder = File.basename(File.dirname(path))
+              fm = File.read(path)[/\A---\n(.*?)\n---\n/m, 1]
+              raise "Missing frontmatter in #{path}" unless fm
+              data = YAML.safe_load(fm)
+              raise "Name mismatch in #{path}" unless data["name"] == folder
+              raise "Missing trigger description in #{path}" unless data["description"].to_s.include?("Use when")
+              puts "YAML OK: #{folder}"
+            end
+          '
+      - name: Run all 8 skill selftests
+        run: |
+          for script in skills/*/scripts/*.py; do
+            echo "Testing $script"
+            python3 "$script" --selftest
+          done

@@ -1,0 +1,13 @@
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+
+The minimal synthetic SFNT font fixtures in this directory (.r/.99001.otf and
+.r/.99002.ttf) contain only synthetic header, name and fvar tables for automated
+parser self-testing in adobe-font-finder. They contain no glyph outlines from any
+third-party typeface and are released under the SIL Open Font License 1.1:
+
+https://openfontlicense.org/open-font-license-official-text/
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+the Font Software, to use, study, copy, merge, embed, modify, redistribute, and
+sell modified and unmodified copies of the Font Software, subject to the terms of
+the SIL Open Font License 1.1.
